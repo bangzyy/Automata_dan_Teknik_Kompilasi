@@ -2,28 +2,26 @@ import streamlit as st
 import utils
 
 
-# Streamlit interface
+# Antarmuka Streamlit
 def main():
-    # Set page title and icon
+    # Konfigurasi halaman
     st.set_page_config(
-        page_title="Automata Project",
+        page_title="Proyek Automata",
         page_icon="🔀"
     )
 
-    # Initialize streamlit session state values
+    # Inisialisasi session state
     if len(st.session_state) == 0:
         st.session_state.disabled = True
         st.session_state.placeholder_text = ""
     
-    # Callback function for regex_input
+    # Callback saat regex dipilih
     def regex_input_callbk():
-        # Set disable for string_input and validate_button
-        if st.session_state.regex_input == "--- Select ---":
+        if st.session_state.regex_input == "--- Pilih ---":
             st.session_state.disabled = True
         else:
             st.session_state.disabled = False
         
-        # Set placeholder text for string_input
         if st.session_state.regex_input == utils.regex_options[1]:
             st.session_state.placeholder_text = "abaababbab"
         elif st.session_state.regex_input == utils.regex_options[2]:
@@ -31,118 +29,115 @@ def main():
         else:
             st.session_state.placeholder_text = ""  
         
-        # Clear string_input
         st.session_state.string_input = ""
     
 
-    # Create container to group blocks of code
+    # Container UI
     title_con = st.container()
     st.divider()
     regex_to_dfa_con = st.container()
-    cfg_and_pda_exp = st.expander("Show CFG and PDA Conversion")
+    cfg_and_pda_exp = st.expander("Tampilkan Konversi CFG dan PDA")
 
-    # Code block for title and description
+    # Judul dan deskripsi
     with title_con:
-        st.title("Automata Project")
+        st.title("Proyek Automata")
         st.markdown(
             '''
-            This project is a web application that will convert the given regular expressions below to Deterministic Finite Automata (DFA), 
-            Context-Free Grammars (CFG), and Pushdown Automata (PDA).
+            Proyek ini merupakan aplikasi web yang mengonversi *regular expression* menjadi:
+            **Deterministic Finite Automata (DFA)**, **Context-Free Grammar (CFG)**, dan 
+            **Pushdown Automata (PDA)**.
 
-            **Regular Expressions**
+            **Regular Expression yang Digunakan**
             1. `(aba+bab) (a+b)* (bab) (a+b)* (a+b+ab+ba) (a+b+aa)*`
             2. `((101 + 111 + 101) + (1+0+11)) (1 + 0 + 01)* (111 + 000 + 101) (1+0)*`
-
             '''
-            )
+        )
 
-    # Code block for regex to dfa feature
+    # Fitur regex ke DFA
     with regex_to_dfa_con:
-        st.subheader("Regex to DFA, CFG, & PDA")
+        st.subheader("Konversi Regex ke DFA, CFG, dan PDA")
         st.markdown(
             '''
-            1. Select a given Regex from the select box. The application will perform the conversion and display 
-            the resulting DFA on the screen. Its corresponding CFG and PDA will be displayed on an expander below the DFA.
-            2. Enter a string to check if it is valid for the DFA and then the program will check the 
-            validity of the string by checking each state through an animation.
+            1. Pilih *Regular Expression* dari daftar.
+               Sistem akan mengonversinya dan menampilkan DFA.
+            2. Masukkan sebuah string untuk mengecek apakah string tersebut **valid**
+               berdasarkan DFA yang ditampilkan.
             '''
-            )
+        )
         
-        # Select box input to select regex
         regex_input = st.selectbox(
-            label = "Select a Regular Expression",
-            options = utils.regex_options,
+            label="Pilih Regular Expression",
+            options=utils.regex_options,
             key="regex_input",
             on_change=regex_input_callbk
         )
         
-        # Text input for string validation
         string_input = st.text_input(
-            label = "Enter a string to check its validity for displayed DFA",
+            label="Masukkan string untuk dicek validitasnya",
             key="string_input",
             disabled=st.session_state.disabled,
             placeholder=st.session_state.placeholder_text
         )
         
-        # Validate button to run string validation
         validate_button = st.button(
-            label = "Validate",
+            label="Validasi",
             disabled=st.session_state.disabled
         )
         
-        # Output for regex_input, display dfa, cfg, and pda of selected regex
+        # Tampilkan DFA, CFG, PDA
         if regex_input == utils.regex_options[1]:
             current_dfa = utils.dfa_1            
-            st.write("**Deterministic Finite Automaton**")
+            st.write("**Deterministic Finite Automaton (DFA)**")
             if not string_input:
                 dfa = utils.generate_dfa_visualization(current_dfa)
                 st.graphviz_chart(dfa)
 
             with cfg_and_pda_exp:
-                st.write("**Context Free Grammar**")
+                st.write("**Context-Free Grammar (CFG)**")
                 st.markdown(utils.cfg_1)
 
-                st.write("**Pushdown Automaton**")
-                current_pda = utils.pda_1
-                pda = utils.generate_pda_visualization(current_pda)
+                st.write("**Pushdown Automaton (PDA)**")
+                pda = utils.generate_pda_visualization(utils.pda_1)
                 st.graphviz_chart(pda)
         
         elif regex_input == utils.regex_options[2]:
             current_dfa = utils.dfa_2            
-            st.write("**Deterministic Finite Automaton**")
+            st.write("**Deterministic Finite Automaton (DFA)**")
             if not string_input:
                 dfa = utils.generate_dfa_visualization(current_dfa)
                 st.graphviz_chart(dfa)
 
             with cfg_and_pda_exp:
-                st.write("**Context Free Grammar**")
+                st.write("**Context-Free Grammar (CFG)**")
                 st.markdown(utils.cfg_2)
                 
-                st.write("**Pushdown Automaton**")
-                current_pda = utils.pda_2
-                pda = utils.generate_pda_visualization(current_pda)
+                st.write("**Pushdown Automaton (PDA)**")
+                pda = utils.generate_pda_visualization(utils.pda_2)
                 st.graphviz_chart(pda)
 
-        # Output for string_input, play validation animation on displayed dfa
+        # Validasi string
         if validate_button or string_input:
-            string_input = string_input.replace(" ", "")  # Removes any whitespaces
+            string_input = string_input.replace(" ", "")
 
-            # Check if string_input is empty
             if len(string_input) == 0:
-                st.error("Empty/Invalid Input", icon="❌")
+                st.error("Input kosong atau tidak valid", icon="❌")
             
-            # Check if string_input has characters not in the alphabet of selected regex
             elif not all(char in current_dfa["alphabet"] for char in string_input):
-                st.error(f"String '{string_input}' contains invalid characters, please only use characters from the alphabet: {current_dfa['alphabet']}", icon="❌")
+                st.error(
+                    f"String '{string_input}' mengandung simbol tidak valid. "
+                    f"Gunakan hanya alfabet: {current_dfa['alphabet']}",
+                    icon="❌"
+                )
             
             else:
-                st.write(f"Entered String: `{string_input}`")
+                st.write(f"String yang dimasukkan: `{string_input}`")
                 is_valid, state_checks = utils.validate_dfa(current_dfa, string_input)
                 utils.animate_dfa_validation(current_dfa, state_checks)
+
                 if is_valid:
-                    st.success(f"The string '{string_input}' is valid for the DFA.", icon="✔️")
+                    st.success(f"String '{string_input}' VALID untuk DFA.", icon="✔️")
                 else:
-                    st.error(f"The string '{string_input}' is not valid for the DFA.", icon="❌")
+                    st.error(f"String '{string_input}' TIDAK VALID untuk DFA.", icon="❌")
 
 
 if __name__ == "__main__":
